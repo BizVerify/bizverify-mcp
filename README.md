@@ -5,7 +5,7 @@
 [![Glama score](https://glama.ai/mcp/servers/BizVerify/bizverify-mcp/badges/score.svg)](https://glama.ai/mcp/servers/BizVerify/bizverify-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-[BizVerify](https://bizverify.co) confirms a company's legal existence, status, good standing, registered agent, officers, and filing history by reading official government business registries in real time.
+[BizVerify](https://bizverify.co/) checks a company’s registered name in a jurisdiction you choose. Status, standing and other fields vary by [registry](https://bizverify.co/verify/). A missing value means the record did not establish that fact. Repeat checks may return a stored result.
 
 The canonical BizVerify MCP server is **hosted** as a Streamable HTTP endpoint:
 
@@ -13,7 +13,15 @@ The canonical BizVerify MCP server is **hosted** as a Streamable HTTP endpoint:
 https://api.bizverify.co/mcp
 ```
 
-This repository packages that server as a local **stdio bridge** (plus a Docker image) for MCP clients and sandboxes that expect a local process. The bridge is a thin transparent proxy — tool definitions and results come directly from the hosted server, so it never drifts out of sync.
+For clients that require a local process, this repository includes a **stdio bridge** and a Docker image.
+
+## Try a free request
+
+Connect your client using the [MCP setup guide](https://docs.bizverify.co/mcp/setup/) and ask:
+
+> Use only `list_jurisdictions` and `get_config`. Which active jurisdictions support deep checks, and how many credits would one quick check use? Do not run a verification.
+
+Compare the answer with the [coverage list](https://bizverify.co/verify/). Both tools work without a key. When you run a verification, review the returned name before relying on a status. If you receive a job ID, poll with `check_job_status` instead of starting another verification.
 
 ## Tools
 
@@ -21,7 +29,7 @@ This repository packages that server as a local **stdio bridge** (plus a Docker 
 |------|------|--------------|
 | `get_config` | – | Supported jurisdictions, credit pricing, packages, features |
 | `list_jurisdictions` | – | All jurisdictions with capabilities and active status |
-| `verify_business` | ✅ | Confirm a named business in one jurisdiction — existence, status, good standing (quick), plus entity type, formation date, registered agent, officers, principal address and filings (deep) |
+| `verify_business` | ✅ | Check registration and available status fields. Deep checks can include addresses, officers and other registry details. |
 | `search_entities` | ✅ | Discover candidate businesses by name across one or all active jurisdictions |
 | `check_job_status` | ✅ | Poll an async verification job (free) |
 | `get_entity` | ✅ | Retrieve cached entity data by ID (free) |
@@ -105,7 +113,7 @@ docker run -i --rm -e BIZVERIFY_API_KEY=your-api-key bizverify-mcp
 
 ## Getting an API key
 
-Create one in seconds — new accounts get **50 free credits**:
+New accounts start with **50 free credits**. Read the [terms](https://bizverify.co/terms/) before requesting access. Set `accept_terms` to true only if you agree.
 
 ```bash
 # 1. Request an access code (sent by email)
@@ -133,7 +141,7 @@ npm start            # run the stdio bridge
 node scripts/gen-snapshot.mjs
 ```
 
-The bundled `src/tools-snapshot.ts` is used **only** as an offline fallback for `tools/list` (e.g. during a sandboxed container check). Live calls always proxy to the hosted server.
+The bundled `src/tools-snapshot.ts` is used **only** as an offline fallback for `tools/list` (e.g. during a sandboxed container check). Live requests use the hosted server.
 
 ## Links
 
