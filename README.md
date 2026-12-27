@@ -13,7 +13,7 @@ The canonical BizVerify MCP server is **hosted** as a Streamable HTTP endpoint:
 https://api.bizverify.co/mcp
 ```
 
-For clients that require a local process, this repository includes a **stdio bridge** and a Docker image.
+For clients that require a local process, this repository includes a **stdio bridge** and a Dockerfile.
 
 ## Try a free request
 
@@ -30,20 +30,21 @@ Compare the answer with the [coverage list](https://bizverify.co/verify/). Both 
 | `get_config` | – | Supported jurisdictions, credit pricing, packages, features |
 | `list_jurisdictions` | – | All jurisdictions with capabilities and active status |
 | `verify_business` | ✅ | Check registration and available status fields. Deep checks can include addresses, officers and other registry details. |
-| `search_entities` | ✅ | Discover candidate businesses by name across one or all active jurisdictions |
+| `search_entities` | ✅ | Find companies by name. Each jurisdiction costs 2 credits. Omitting the jurisdiction searches every active jurisdiction. |
 | `check_job_status` | ✅ | Poll an async verification job (free) |
 | `get_entity` | ✅ | Retrieve cached entity data by ID (free) |
-| `get_entity_history` | ✅ | Historical verification snapshots for an entity |
+| `get_entity_history` | ✅ | Review verification snapshots for an entity (5 credits per successful call, including repeats). |
 | `get_account` | ✅ | Account details and credit balance |
-| `purchase_credits` | ✅ | Create a Stripe checkout session for more credits |
 
 Tools marked ✅ require an API key (or OAuth token). `get_config` and `list_jurisdictions` are free and unauthenticated.
+
+The server lists `purchase_credits` only when checkout is enabled. Check your client’s live tool list for availability.
 
 ## Quick start
 
 ### Option A — Hosted endpoint (recommended)
 
-If your client supports remote MCP servers, just point it at `https://api.bizverify.co/mcp` and send your key as an `X-API-Key` header (OAuth 2.1 Bearer tokens are also accepted).
+For remote MCP clients, add `https://api.bizverify.co/mcp` as a Streamable HTTP server. Try a free request first. For protected tools, sign in with OAuth when prompted or configure the `X-API-Key` header in your client’s secret settings.
 
 For stdio-only clients, bridge the hosted endpoint with [`mcp-remote`](https://www.npmjs.com/package/mcp-remote):
 
@@ -89,7 +90,7 @@ Then register it with your client (Claude Desktop, Cursor, etc.):
 
 ```bash
 docker build -t bizverify-mcp .
-docker run -i --rm -e BIZVERIFY_API_KEY=your-api-key bizverify-mcp
+docker run -i --rm -e BIZVERIFY_API_KEY bizverify-mcp
 ```
 
 ```json
